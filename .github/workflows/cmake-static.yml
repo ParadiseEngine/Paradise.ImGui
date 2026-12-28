@@ -1,13 +1,15 @@
 name: Build ImGui and Addons Libraries (Static)
 
+# Pull requests skip the macOS builds (enable-macos); pushes, dispatches and releases run them.
 on:
   workflow_call:
 
 jobs:
   build-cimgui:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimgui-static
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimgui
       # Pinned to the cimgui commit the checked-in binding (Generator/cimgui) was generated from
       # (Dear ImGui 1.92.9b docking); it only adds *_Construct exports the binding does not use.
@@ -32,9 +34,10 @@ jobs:
       android-api: 23
 
   build-cimplot:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimplot-static
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimplot
       # Pinned to the cimplot commit Generator/cimplot was generated from.
       repo-tag: eb05976dca29780f7aa98d462b1e905784109a1f
@@ -56,9 +59,10 @@ jobs:
       checkout-self: true
 
   build-cimnodes:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimnodes-static
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimnodes
       # Pinned to the cimnodes commit Generator/cimnodes was generated from.
       repo-tag: 9544ec8b3d20aa8280d8802cfe2c6dd08b49e61d
@@ -80,9 +84,10 @@ jobs:
       checkout-self: true
 
   build-cimguizmo:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimguizmo-static
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimguizmo
       # Pinned to the cimguizmo commit Generator/cimguizmo was generated from.
       repo-tag: 7a7dc6bfdd2d9d0e85186834671bfcd275cb9adc
@@ -104,9 +109,10 @@ jobs:
       checkout-self: true
 
   build-cimplot3d:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimplot3d-static
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimplot3d
       # Pinned to the cimplot3d commit Generator/cimplot3d was generated from (ImPlot3D 0.4).
       repo-tag: a6fb3a5ae461fd3af3a594a729b944b446571d1b

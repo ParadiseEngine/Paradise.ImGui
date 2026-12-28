@@ -3,6 +3,7 @@ name: Build Native Libraries
 # Native libraries are not committed. This workflow builds every published one from the sources
 # pinned in the cmake*.yml workflows and uploads the project native/ folders as one "natives"
 # artifact, which push-nuget.yml packs and scripts/fetch_natives.sh downloads for local work.
+# Pull requests leave macOS out, so their artifact has no osx-* folders.
 on:
   workflow_call:
   workflow_dispatch:
@@ -41,7 +42,7 @@ jobs:
           path: artifacts
 
       - name: Place and verify natives
-        run: python3 scripts/place_natives.py artifacts .
+        run: python3 scripts/place_natives.py artifacts . ${{ github.event_name == 'pull_request' && '--without osx' || '' }}
 
       - name: Stage the native folders
         run: |
