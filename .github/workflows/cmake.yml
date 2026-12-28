@@ -1,5 +1,6 @@
 name: Build ImGui and Addons Libraries
 
+# Pull requests skip the macOS builds (enable-macos); pushes, dispatches and releases run them.
 on:
   workflow_call:
 
@@ -8,6 +9,7 @@ jobs:
     uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
     with:
       lib-name: cimgui
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimgui
       # Pinned to the cimgui commit the checked-in binding (Generator/cimgui) was generated from
       # (Dear ImGui 1.92.9b docking); it only adds *_Construct exports the binding does not use.
@@ -35,6 +37,7 @@ jobs:
     uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
     with:
       lib-name: cimplot
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimplot
       # Pinned to the cimplot commit Generator/cimplot was generated from.
       repo-tag: eb05976dca29780f7aa98d462b1e905784109a1f
@@ -59,6 +62,7 @@ jobs:
     uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
     with:
       lib-name: cimnodes
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimnodes
       # Pinned to the cimnodes commit Generator/cimnodes was generated from.
       repo-tag: 9544ec8b3d20aa8280d8802cfe2c6dd08b49e61d
@@ -83,6 +87,7 @@ jobs:
     uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
     with:
       lib-name: cimguizmo
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimguizmo
       # Pinned to the cimguizmo commit Generator/cimguizmo was generated from.
       repo-tag: 7a7dc6bfdd2d9d0e85186834671bfcd275cb9adc
@@ -107,6 +112,7 @@ jobs:
     uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
     with:
       lib-name: cimplot3d
+      enable-macos: ${{ github.event_name != 'pull_request' }}
       repo: JunaMeinhold/cimplot3d
       # Pinned to the cimplot3d commit Generator/cimplot3d was generated from (ImPlot3D 0.4).
       repo-tag: a6fb3a5ae461fd3af3a594a729b944b446571d1b

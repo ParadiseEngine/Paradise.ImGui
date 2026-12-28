@@ -67,7 +67,7 @@ From here, follow the [upstream README](https://github.com/HexaEngine/Hexa.NET.I
 
 ## Native libraries
 
-Native libraries are not committed. `.github/workflows/natives.yml` builds every published one (cimgui and the addons, shared and static, and `browser-wasm`) at `-O3` from the source commits pinned in the `cmake*.yml` workflows and `scripts/`, then uploads the project `native/` folders as one `natives` artifact. It runs on pull requests and pushes that change those inputs, and `push-nuget.yml` runs it before packing.
+Native libraries are not committed. `.github/workflows/natives.yml` builds every published one (cimgui and the addons, shared and static, and `browser-wasm`) at `-O3` from the source commits pinned in the `cmake*.yml` workflows and `scripts/`, then uploads the project `native/` folders as one `natives` artifact. It runs on pull requests and pushes that change those inputs (pull requests skip the macOS builds), and `push-nuget.yml` runs it before packing.
 
 - For local builds, examples, and tests, run `scripts/fetch_natives.sh` (needs an authenticated `gh`). It downloads the latest successful `natives` artifact from `HexaGen-Mainline`, or pass a run id. Artifacts expire; if none is left, dispatch `natives.yml`.
 - `scripts/place_natives.py` maps artifacts to projects through `hexa-workflows/*/hexa-workflows.json`. It fails if any `native\<rid>\*` pattern a project packs has no files, because an empty glob would silently drop that runtime from the package.
