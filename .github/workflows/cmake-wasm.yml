@@ -54,6 +54,13 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      # The runner image also has newer SDKs, which dotnet would pick and install wasm-tools for;
+      # the example targets net10.0 and would then publish without linking cimgui.a.
+      - name: Use the .NET 10 SDK
+        run: |
+          echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > global.json
+          dotnet --version
+
       - name: Install wasm-tools workload
         run: dotnet workload install wasm-tools
 

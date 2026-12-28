@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Place native build artifacts into the project native/ folders and verify nothing is missing.
 
-Usage: place_natives.py <artifacts-dir> <repo-root>
+Usage: place_natives.py <artifacts-dir> <repo-root> [--without <os>]
 
 <artifacts-dir> holds one directory per artifact, named <library>-<os>-<arch> as uploaded by the
 native build workflows (e.g. cimgui-linux-x64, cimgui-static-win-x64, cimgui-browser-wasm). The
@@ -9,6 +9,7 @@ library part is looked up in hexa-workflows/*/hexa-workflows.json. Afterwards ev
 native\\<rid>\\*.<ext> pattern packed by a project those manifests build natives for must match
 at least one file, because an unmatched glob silently yields a package without that runtime.
 Projects without a manifest entry (the unpublished upstream backends) are not checked.
+--without <os> (e.g. osx) skips the check for that system's runtimes, for runs that don't build them.
 """
 
 import glob
@@ -48,7 +49,7 @@ def place(artifacts_dir: str, repo_root: str) -> int:
     return placed
 
 
-def verify(repo_root: str) -> list:
+def verify(repo_root: str, without: str | None = None) -> list:
     missing = []
     built = {os.path.normpath(d).split(os.sep)[0] for d in load_destinations(repo_root).values()}
     for project in sorted(glob.glob(os.path.join(repo_root, "*", "*.csproj"))):
@@ -58,20 +59,23 @@ def verify(repo_root: str) -> list:
             patterns = PACKED_NATIVE.findall(f.read())
         project_dir = os.path.dirname(project)
         for pattern in patterns:
+            if without and pattern.split("\\")[1].startswith(f"{without}-"):
+                continue
             if not glob.glob(os.path.join(project_dir, *pattern.split("\\"))):
                 missing.append(os.path.relpath(os.path.join(project_dir, *pattern.split("\\")), repo_root))
     return missing
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 5) or (len(sys.argv) == 5 and sys.argv[3] != "--without"):
         sys.exit(__doc__)
     artifacts_dir, repo_root = sys.argv[1:3]
+    without = sys.argv[4] if len(sys.argv) == 5 else None
     print(f"placed {place(artifacts_dir, repo_root)} files")
-    missing = verify(repo_root)
+    missing = verify(repo_root, without)
     if missing:
         sys.exit("packed native patterns with no files:\n  " + "\n  ".join(missing))
-    print("every packed native pattern has files")
+    print("every packed native pattern has files" + (f" ({without} not checked)" if without else ""))
 
 
 if __name__ == "__main__":
