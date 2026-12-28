@@ -1,0 +1,83 @@
+name: Build ImGui Library (browser-wasm)
+
+on:
+  workflow_call:
+  # Changes to this workflow or scripts/ run it through natives.yml instead.
+  pull_request:
+    paths:
+      - Hexa.NET.ImGui/Browser/**
+      - Hexa.NET.ImGui/Generated/**
+      - Hexa.NET.ImGui/Manual/**
+      - Hexa.NET.ImGui/ImGui.cs
+      - Hexa.NET.ImGui/buildTransitive/**
+      - Examples/ExampleBrowserWasm/**
+      - Generator/**
+
+jobs:
+  # The export table and InterpToNativeSignatures.cs come from the Generator's metadata; a stale
+  # table fails to link or misses exports, and a stale signature file only shows up as an
+  # interpreter abort at the first unseen signature. The Generator's libclang is win-x64 only.
+  check-generated-wasm-glue:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Regenerate the bindings
+        shell: bash
+        run: |
+          dotnet build Generator/Generator.csproj -c Release
+          cd Generator/bin/Release/net9.0 && dotnet Generator.dll
+
+      - name: Check the wasm glue matches the binding
+        shell: bash
+        run: git diff --exit-code -- Hexa.NET.ImGui/Browser
+
+  build-cimgui-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          # Must match the Emscripten bundled with the .NET wasm workload, which links the archive.
+          version: 3.1.56
+          actions-cache-folder: emsdk-cache
+
+      - name: Build cimgui.a
+        run: bash scripts/build_cimgui_wasm.sh
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # The runner image also has newer SDKs, which dotnet would pick and install wasm-tools for;
+      # the example targets net10.0 and would then publish without linking cimgui.a.
+      - name: Use the .NET 10 SDK
+        run: |
+          echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > global.json
+          dotnet --version
+
+      - name: Install wasm-tools workload
+        run: dotnet workload install wasm-tools
+
+      - name: Publish the smoke example against the new archive
+        run: dotnet publish Examples/ExampleBrowserWasm/ExampleBrowserWasm.csproj -c Release -o smoke
+
+      - name: Run the smoke example in headless Chrome
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory smoke/wwwroot &
+          server=$!
+          trap 'kill $server' EXIT
+          sleep 2
+          google-chrome --headless=new --no-sandbox --virtual-time-budget=60000 --dump-dom http://127.0.0.1:8000/ | tee dom.html
+          grep -q "SMOKE PASS" dom.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cimgui-browser-wasm
+          path: Hexa.NET.ImGui/native/browser-wasm/cimgui.a
+          if-no-files-found: error
