@@ -6,7 +6,7 @@ on:
 
 jobs:
   build-cimgui:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimgui
       enable-macos: ${{ github.event_name != 'pull_request' }}
@@ -34,7 +34,7 @@ jobs:
       android-api: 23
 
   build-cimplot:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimplot
       enable-macos: ${{ github.event_name != 'pull_request' }}
@@ -59,7 +59,7 @@ jobs:
       checkout-self: true
 
   build-cimnodes:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimnodes
       enable-macos: ${{ github.event_name != 'pull_request' }}
@@ -84,7 +84,7 @@ jobs:
       checkout-self: true
 
   build-cimguizmo:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimguizmo
       enable-macos: ${{ github.event_name != 'pull_request' }}
@@ -109,7 +109,7 @@ jobs:
       checkout-self: true
 
   build-cimplot3d:
-    uses: JunaMeinhold/cmake-actions/.github/workflows/cmake.yml@v1.x.x
+    uses: ./.github/workflows/cmake-build.yml
     with:
       lib-name: cimplot3d
       enable-macos: ${{ github.event_name != 'pull_request' }}
